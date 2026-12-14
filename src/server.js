@@ -1,9 +1,9 @@
 import { pathToFileURL } from 'node:url';
-import { createAppServer } from './http/app.js';
+import { createApplication } from './bootstrap.js';
 import { PORT } from './config.js';
 
 export function startServer(port = PORT) {
-  const server = createAppServer();
+  const { server } = createApplication();
   server.listen(port, () => {
     console.log(`Event ticketing server listening on port ${port}`);
   });

@@ -5,6 +5,7 @@ import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DomainError } from '../domain/errors.js';
 import { Router } from './router.js';
+import { statusForCode } from './errorStatus.js';
 
 const DEFAULT_PUBLIC_DIRECTORY = fileURLToPath(new URL('../../public/', import.meta.url));
 const CONTENT_TYPES = {
@@ -119,7 +120,9 @@ export function createAppServer({ router = new Router(), publicDirectory = DEFAU
       } else if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
         sendError(response, 404, 'NOT_FOUND', 'API route not found');
       } else if (request.method === 'GET' || request.method === 'HEAD') {
-        await servePublicFile(response, url.pathname, publicDirectory, request.method);
+        // The API reference page lives at /docs (the file is public/docs.html).
+        const filePath = url.pathname === '/docs' ? '/docs.html' : url.pathname;
+        await servePublicFile(response, filePath, publicDirectory, request.method);
       } else {
         sendError(response, 404, 'NOT_FOUND', 'Route not found');
       }
@@ -129,7 +132,7 @@ export function createAppServer({ router = new Router(), publicDirectory = DEFAU
         return;
       }
       if (error instanceof DomainError) {
-        sendError(response, 400, error.code, error.message);
+        sendError(response, statusForCode(error.code), error.code, error.message);
         return;
       }
       sendError(response, 500, 'INTERNAL_ERROR', 'An unexpected error occurred');
