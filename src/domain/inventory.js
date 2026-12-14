@@ -22,14 +22,14 @@ export function createStore() {
   };
 }
 
-function requireText(value, field) {
+export function requireText(value, field) {
   if (typeof value !== 'string' || value.trim() === '') {
     throw new DomainError('VALIDATION', `${field} is required`);
   }
   return value.trim();
 }
 
-function requireWholeNumber(value, field, min) {
+export function requireWholeNumber(value, field, min) {
   if (!Number.isInteger(value) || value < min) {
     throw new DomainError('VALIDATION', `${field} must be a whole number of at least ${min}`);
   }
